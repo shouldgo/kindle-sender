@@ -27,7 +27,7 @@ pip install -r requirements.txt
 ```
 
 Fill in `.env` (copy from `.env.example`):
-- `INSTAPAPER_TOKEN` — instapaper.com/developers/applications → your app → Generate access token. An existing API v1 `oauth_token` (e.g. from the old `.instapaper_token` cache) works as-is; don't regenerate unless it's lost, since regenerating revokes the old one immediately.
+- `INSTAPAPER_TOKEN` — instapaper.com/developers/applications → your app → Generate access token. Use only this generated token. The old API v1 `oauth_token` (from the `.instapaper_token` cache) stopped working as of 2026-12-02. The token is shown once, and regenerating revokes the previous one immediately, so paste it into `.env` right away. The other values on the app page (consumer key/secret) are not tokens and aren't used.
 - `KINDLE_EMAIL` — your `@kindle.com` address from amazon.com/myk
 - `MAIL_FROM` — the address Mail.app sends from (required if you have multiple accounts — Amazon silently drops mail from unapproved addresses)
 
@@ -53,6 +53,8 @@ Dry run writes `Instapaper-ReadLater-YYYY-MM-DD-XXXXXX.epub` to the project dire
 - **Personal use only.** Since 2026-09-30, `/api/2/bookmarks/{id}/parse` works without an Instaparser key only when the authenticated user is the account that registered the app. The app must stay linked to your account (it shows under Your Apps); otherwise parse returns 403.
 
 ## Troubleshooting
+
+- **"Instapaper token invalid" (HTTP 401).** Instapaper doesn't recognize the token: it's missing, unknown, or revoked. A fake token returns the same 401, so the response can't tell you which. A suspended or unapproved app returns 403, not 401. On 2026-12-02 this happened because `.env` still held the old v1 `oauth_token`, which had stopped working, and generating a new token also revokes the old one. Fix: Your Apps → app → Generate access token, put it on the `INSTAPAPER_TOKEN=` line, save. To check a token without running the script: `curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" 'https://www.instapaper.com/api/2/bookmarks?section=home&limit=1'` (200 = good). `INSTAPAPER_CONSUMER_KEY/SECRET/USERNAME/PASSWORD` in old `.env` files are v1 leftovers; the script ignores them.
 
 - **`ModuleNotFoundError: No module named 'requests'`.** Either the venv isn't activated, or a Homebrew Python upgrade removed the version `.venv` was built on. In the second case `.venv/bin/python` is a dangling symlink, so `python3` falls through to Homebrew's interpreter even with the venv activated. Fix: `rm -rf .venv`, then rerun Setup.
 - **"Send failed:" with no message + macOS "Python quit unexpectedly" (fixed).** On macOS 27, `subprocess` launching `osascript` via `fork()` segfaulted in the child (`crashed on child side of fork pre-exec` in `~/Library/Logs/DiagnosticReports/Python-*.ips`), because Network.framework threads from the earlier HTTP/image downloads don't survive fork. Fix: `send_email` calls `/usr/bin/osascript` by absolute path with `close_fds=False`, which makes Python use `posix_spawn` (no fork). Don't revert either detail — both are required for the spawn path. A crash of this kind now reports `osascript killed by signal N`.
