@@ -33,7 +33,7 @@ pip install -r requirements.txt
 
 Copy `.env.example` to `.env` and fill in:
 
-- `INSTAPAPER_TOKEN` — create an app at [instapaper.com/developers/applications](https://www.instapaper.com/developers/applications), open it, and select **Generate access token**. An existing API v1 `oauth_token` also works.
+- `INSTAPAPER_TOKEN` — create an app at [instapaper.com/developers/applications](https://www.instapaper.com/developers/applications), open it, and select **Generate access token**. The token is shown once, and regenerating revokes the old one, so paste it into `.env` right away. Old API v1 `oauth_token`s don't work. If the script says "Instapaper token invalid", generate a new token and replace this value.
 - `KINDLE_EMAIL` — your `@kindle.com` address from [amazon.com/myk](https://www.amazon.com/myk)
 - `MAIL_FROM` — the address Mail.app sends from (required if you have multiple accounts — Amazon silently drops mail from unapproved addresses)
 
